@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#090d1a" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 5.5 32.5 12.6v14.8L20 34.5 7.5 27.4V12.6L20 5.5Z' fill='%230d1324'/%3E%3Cpath d='M20 5.5 32.5 12.6 20 19.8 7.5 12.6 20 5.5Z' fill='%23ffd56a'/%3E%3Cpath d='M7.5 12.6 20 19.8v14.7L7.5 27.4V12.6Z' fill='%23ff8a5b'/%3E%3Cpath d='M32.5 12.6 20 19.8v14.7l12.5-7.1V12.6Z' fill='%2342c39a'/%3E%3C/svg%3E" />
+    <meta name="description" content="方寸魔方工坊：支持二阶至七阶与金字塔、斜转、五魔方、SQ1、镜面、粽子魔方的 3D 拧动游戏。" />
+    <title>方寸魔方工坊 · Cube Atelier</title>
+    <link rel="stylesheet" href="./assets/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <div class="brand" aria-label="方寸魔方工坊">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40" fill="none">
+              <path d="M20 5.5 32.5 12.6v14.8L20 34.5 7.5 27.4V12.6L20 5.5Z" fill="#0d1324" stroke="#0d1324" stroke-width="1.6" stroke-linejoin="round"/>
+              <path d="M20 5.5 32.5 12.6 20 19.8 7.5 12.6 20 5.5Z" fill="#ffd56a"/>
+              <path d="M7.5 12.6 20 19.8v14.7L7.5 27.4V12.6Z" fill="#ff8a5b"/>
+              <path d="M32.5 12.6 20 19.8v14.7l12.5-7.1V12.6Z" fill="#42c39a"/>
+              <path d="M20 19.8v14.7M7.5 12.6 20 19.8l12.5-7.2" stroke="#0d1324" stroke-width="1.4" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="brand-text">
+            <strong>方寸魔方工坊</strong>
+            <small>CUBE ATELIER</small>
+          </span>
+        </div>
+
+        <div class="mode-switch" role="tablist" aria-label="游戏模式">
+          <button type="button" class="mode-btn is-active" data-mode="countdown" role="tab" aria-selected="true">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10.6" r="6.4" stroke="currentColor" stroke-width="1.7"/><path d="M10 7v4l2.6 1.6M7.6 2.6h4.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            计时挑战
+          </button>
+          <button type="button" class="mode-btn" data-mode="untimed" role="tab" aria-selected="false">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10c1.3-1.4 2.7-2.1 4.1-2.1 2.4 0 3.6 3.6 6.1 3.6 1 0 1.9-.5 2.8-1.4M16 10c-1.3 1.4-2.7 2.1-4.1 2.1-2.4 0-3.6-3.6-6.1-3.6-1 0-1.9.5-2.8 1.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            自由练习
+          </button>
+        </div>
+
+        <div class="topbar-right">
+          <div id="statusPill" class="status-pill" data-state="idle" role="status" aria-live="polite">
+            <i aria-hidden="true"></i><span id="statusText">就绪</span>
+          </div>
+          <button type="button" id="btnHelp" class="icon-btn" aria-label="操作说明" title="操作说明">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7.4" stroke="currentColor" stroke-width="1.6"/><path d="M7.8 7.7a2.3 2.3 0 1 1 3.5 2c-.8.5-1.3 1-1.3 1.9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="10" cy="14.3" r=".9" fill="currentColor"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <!-- Left: puzzle library -->
+        <aside class="panel library" aria-label="魔方图鉴">
+          <div class="panel-head">
+            <div>
+              <span class="eyebrow">PUZZLE LIBRARY</span>
+              <h2>魔方图鉴</h2>
+            </div>
+            <span class="count-chip" id="puzzleCount">12 款</span>
+          </div>
+          <div class="family-tabs" role="tablist" aria-label="魔方类别">
+            <button type="button" class="family-tab is-active" data-family="regular" role="tab" aria-selected="true">正阶 <em>2–7 阶</em></button>
+            <button type="button" class="family-tab" data-family="irregular" role="tab" aria-selected="false">异形 <em>6 款</em></button>
+          </div>
+          <div id="puzzleList" class="puzzle-list" role="list"></div>
+          <div class="library-foot">
+            <span class="foot-dot"></span>
+            12 款魔方全部支持直接拖拽拧动与 360° 旋转观察
+          </div>
+        </aside>
+
+        <!-- Center: 3D stage -->
+        <section class="stage-panel" aria-label="三维魔方舞台">
+          <div class="stage-top">
+            <div class="stage-title">
+              <span class="eyebrow" id="stageFamily">正阶魔方 · 3×3</span>
+              <h1><span id="stageName">三阶魔方</span><small id="stageEn">Rubik’s Cube</small></h1>
+            </div>
+            <div class="stage-tools">
+              <span class="orbit-tip">左键拖空白处旋转 · 滚轮缩放</span>
+              <button type="button" id="btnResetView" class="ghost-btn" title="恢复该魔方的默认观察视角">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.2 8.2A6.2 6.2 0 1 1 5.5 14M4.2 8.2V4.4m0 3.8H8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                视角复位
+              </button>
+            </div>
+          </div>
+
+          <div id="stage" class="stage">
+            <div class="stage-aura" aria-hidden="true"></div>
+            <div class="stage-floor" aria-hidden="true"></div>
+            <div class="stage-grid" aria-hidden="true"></div>
+            <div id="moveTicker" class="move-ticker" aria-live="polite"></div>
+            <div class="stage-caption">
+              <span class="caption-pulse" aria-hidden="true"></span>
+              <span id="gestureHint">拖动小块拧动所在层 · 拖动空白处旋转视角</span>
+            </div>
+            <div id="overlay" class="overlay" hidden></div>
+          </div>
+
+          <div class="stage-meta">
+            <div class="meta-chips">
+              <span class="chip" id="chipFamily">正阶</span>
+              <span class="chip" id="chipTier">3×3</span>
+              <span class="chip dots-chip" id="chipDifficulty" aria-label="难度"></span>
+              <span class="chip ghost" id="chipBadge">经典</span>
+            </div>
+            <p id="stageDesc" class="stage-desc"></p>
+          </div>
+        </section>
+
+        <!-- Right: timer & controls -->
+        <aside class="panel control" aria-label="计时与操作台">
+          <section class="timer-card" id="timerCard" data-mode="countdown">
+            <div class="timer-top">
+              <span class="eyebrow" id="timerEyebrow">COUNTDOWN · 计时挑战</span>
+              <span class="timer-tag" id="timerTag">倒计时 3:00</span>
+            </div>
+            <div class="timer-display" id="timerDisplay" role="timer" aria-live="off">03:00.0</div>
+            <div class="timer-subline">
+              <span id="timerLabel">剩余时间</span>
+              <span id="timerSub">倒计时结束即停止本局</span>
+            </div>
+            <div class="timer-progress" aria-hidden="true"><i id="timerBar"></i></div>
+
+            <div id="countdownSettings" class="countdown-settings">
+              <div class="preset-row" id="presetRow" role="group" aria-label="倒计时预设时长">
+                <button type="button" data-seconds="60">1:00</button>
+                <button type="button" data-seconds="120">2:00</button>
+                <button type="button" data-seconds="180" class="is-active">3:00</button>
+                <button type="button" data-seconds="300">5:00</button>
+              </div>
+              <form id="customTimeForm" class="custom-time" autocomplete="off">
+                <label for="customSeconds">自定义时长</label>
+                <div class="custom-input-wrap">
+                  <input id="customSeconds" type="number" min="10" max="3600" step="5" value="180" inputmode="numeric" aria-label="自定义秒数" />
+                  <span>秒</span>
+                </div>
+                <button type="submit">设定</button>
+              </form>
+            </div>
+          </section>
+
+          <section class="stats-row" aria-label="本局数据">
+            <div class="stat">
+              <span>步数</span>
+              <strong id="statMoves">0</strong>
+            </div>
+            <div class="stat">
+              <span>当前状态</span>
+              <strong id="statState" class="stat-text">就绪</strong>
+            </div>
+            <div class="stat">
+              <span>最佳用时</span>
+              <strong id="statBest" class="stat-text">—</strong>
+            </div>
+          </section>
+
+          <section class="actions" aria-label="回合操作">
+            <button type="button" id="btnPrimary" class="btn primary">
+              <span class="btn-icon" id="btnPrimaryIcon" aria-hidden="true"></span>
+              <span id="btnPrimaryText">开始</span>
+            </button>
+            <div class="action-row">
+              <button type="button" id="btnScramble" class="btn secondary">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3.2 6.2h3.1c3.7 0 4.1 7.6 7.8 7.6h2.5M3.2 13.8h3.1c1.2 0 2-.8 2.8-2M10.9 8.2c.8-1.2 1.7-2 3.2-2h2.5M13.2 3.8l2.8 2.4-2.8 2.4M13.2 11.4l2.8 2.4-2.8 2.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span id="btnScrambleText">打乱</span>
+              </button>
+              <button type="button" id="btnReset" class="btn ghost">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.3 8.3A6.1 6.1 0 1 1 5.7 14M4.3 8.3V4.5m0 3.8h3.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                重置
+              </button>
+            </div>
+          </section>
+
+          <section class="deck" aria-label="转动操作台">
+            <div class="deck-head">
+              <div>
+                <span class="eyebrow">TURN DECK</span>
+                <h3>操作台</h3>
+              </div>
+              <div id="layerToggle" class="segmented" role="group" aria-label="转动层数" hidden>
+                <button type="button" data-wide="0" class="is-active">单层</button>
+                <button type="button" data-wide="1">双层</button>
+              </div>
+            </div>
+            <div id="controls" class="controls"></div>
+            <div id="keyHints" class="key-hints"></div>
+          </section>
+        </aside>
+      </main>
+    </div>
+
+    <div id="toastStack" class="toast-stack" aria-live="polite" aria-atomic="false"></div>
+    <div id="confetti" class="confetti" aria-hidden="true"></div>
+
+    <!-- Help modal -->
+    <div id="helpModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <div class="modal-card">
+        <button type="button" class="modal-close" id="btnCloseHelp" aria-label="关闭操作说明">×</button>
+        <span class="eyebrow">HOW TO PLAY</span>
+        <h2 id="helpTitle">三步上手方寸魔方</h2>
+        <div class="help-grid">
+          <article>
+            <span class="help-no">01</span>
+            <h4>旋转观察视角</h4>
+            <p>在魔方以外的空白区域按住拖动即可 360° 旋转视角；滚动滚轮或双指捏合缩放。也可以按住右键、Alt 键或双指拖动。随时点击「视角复位」回到最佳观察角度。</p>
+          </article>
+          <article>
+            <span class="help-no">02</span>
+            <h4>拖拽或点按拧动</h4>
+            <p>直接拖动魔方上的小块，即可按该魔方的规则拧动对应层：正阶 / 镜面 / 粽子拖哪一层转哪一层；金字塔与斜转按角层转动；五魔方拖哪个面就转哪个面。右侧「操作台」提供全部标准转动按钮，首屏还支持键盘快捷键。</p>
+          </article>
+          <article>
+            <span class="help-no">03</span>
+            <h4>计时挑战与自由练习</h4>
+            <p><strong>计时挑战：</strong>先设定时长（1–60 分钟），打乱后点击「开始」或直接拧动第一步启动倒计时；可随时暂停 / 继续，倒计时归零则本局立即结束。<br /><strong>自由练习：</strong>不设时间上限，只记录已用时间与步数，专注把魔方复原。</p>
+          </article>
+          <article>
+            <span class="help-no">04</span>
+            <h4>打乱、步数与还原判定</h4>
+            <p>打乱不计入步数；打乱完成后第一步开始计步与计时。还原判定依据每块贴纸的颜色与朝向（镜面魔方依据块面精确归位，SQ1 额外要求恢复正方体并回到初始位置）。复原成功或超时后，可点击「再来一局」直接开始新一轮。</p>
+          </article>
+        </div>
+        <div class="help-tips">
+          <span><kbd>Space</kbd> 开始 / 暂停 / 继续</span>
+          <span><kbd>U</kbd> <kbd>R</kbd> <kbd>F</kbd> <kbd>L</kbd> <kbd>D</kbd> <kbd>B</kbd> 正阶顺时针，<kbd>Shift</kbd> + 字母为逆时针</span>
+          <span><kbd>/</kbd> SQ1 斜切翻转</span>
+        </div>
+      </div>
+    </div>
+
+    <script src="./assets/game.js" defer></script>
+  </body>
+</html>

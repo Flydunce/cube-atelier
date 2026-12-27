@@ -1,0 +1,25 @@
+# 依赖与本地工具链
+node_modules/
+.toolchain/
+build/android/
+
+# 打包输出（exe / apk 通过 GitHub Releases 发布，不进 Git）
+release/
+
+# 签名与凭据（切勿提交）
+android/keystore/
+*.jks
+*.keystore
+*.p12
+key.properties
+
+# 个人/内部记录
+.workbuddy/
+
+# 编辑器、系统与日志
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
+*.idsig
